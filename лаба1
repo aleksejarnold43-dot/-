@@ -1,0 +1,155 @@
+using System;
+using System.Collections.Generic;
+
+namespace ApplianceProject
+{
+    public class Appliance
+    {
+        public string Brand { get; set; } = "";
+        public string Model { get; set; } = "";
+        public string Color { get; set; } = "";
+
+        public Appliance(string brand = "", string model = "", string color = "")
+        {
+            Brand = brand ?? "";
+            Model = model ?? "";
+            Color = color ?? "";
+        }
+
+        public virtual void PrintInfo()
+        {
+            Console.Write($"Марка: {Brand}, Модель: {Model}, Цвет: {Color}");
+        }
+    }
+
+    public class WashingMachine : Appliance
+    {
+        public int Capacity { get; set; } = 0;
+
+        public WashingMachine(string brand = "", string model = "", string color = "", int capacity = 0)
+            : base(brand, model, color)
+        {
+            Capacity = capacity;
+        }
+
+        public override void PrintInfo()
+        {
+            base.PrintInfo();
+            Console.WriteLine($", Емкость: {Capacity} кг");
+        }
+    }
+
+    public class Dishwasher : Appliance
+    {
+        public int NumberOfPrograms { get; set; } = 0;
+
+        public Dishwasher(string brand = "", string model = "", string color = "", int numberOfPrograms = 0)
+            : base(brand, model, color)
+        {
+            NumberOfPrograms = numberOfPrograms;
+        }
+
+        public override void PrintInfo()
+        {
+            base.PrintInfo();
+            Console.WriteLine($", Количество программ: {NumberOfPrograms}");
+        }
+    }
+
+    class Program
+    {
+        static void PrintMenu()
+        {
+            Console.WriteLine("\nМеню:");
+            Console.WriteLine("1. Добавить объект базового класса (Appliance)");
+            Console.WriteLine("2. Добавить объект класса Стиральная машина (WashingMachine)");
+            Console.WriteLine("3. Добавить объект класса Посудомоечная машина (Dishwasher)");
+            Console.WriteLine("4. Вывести содержимое списка");
+            Console.WriteLine("5. Завершить программу");
+            Console.Write("Выберите опцию: ");
+        }
+
+        static void AddObject(List<Appliance> appliances, int choice)
+        {
+            Console.Write("Введите марку: ");
+            string brand = Console.ReadLine() ?? "";
+            Console.Write("Введите модель: ");
+            string model = Console.ReadLine() ?? "";
+            Console.Write("Введите цвет: ");
+            string color = Console.ReadLine() ?? "";
+
+            if (choice == 1)
+                appliances.Add(new Appliance(brand, model, color));
+            else if (choice == 2)
+            {
+                Console.Write("Введите емкость (в кг): ");
+                int capacity = int.TryParse(Console.ReadLine(), out int cap) ? cap : 0;
+                appliances.Add(new WashingMachine(brand, model, color, capacity));
+            }
+            else if (choice == 3)
+            {
+                Console.Write("Введите количество программ: ");
+                int programs = int.TryParse(Console.ReadLine(), out int prog) ? prog : 0;
+                appliances.Add(new Dishwasher(brand, model, color, programs));
+            }
+        }
+
+        static void PrintAppliances(List<Appliance> appliances)
+        {
+            if (appliances.Count == 0)
+            {
+                Console.WriteLine("Список пуст.");
+                return;
+            }
+
+            foreach (var appliance in appliances)
+                appliance.PrintInfo();
+        }
+
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+            WashingMachine wm = new WashingMachine("Samsung", "WW80J5555FX", "Серебристый", 8);
+            Dishwasher dw = new Dishwasher("Bosch", "SMS46KI01E", "Белый", 6);
+
+            wm.PrintInfo();
+            dw.PrintInfo();
+
+            wm.Capacity = 10;
+            wm.Color = "Черный";
+            dw.NumberOfPrograms = 10;
+            dw.Brand = "Siemens";
+
+            wm.PrintInfo();
+            dw.PrintInfo();
+
+            List<Appliance> appliances = new List<Appliance>();
+            int choice = 0;
+
+            while (choice != 5)
+            {
+                PrintMenu();
+                choice = int.TryParse(Console.ReadLine(), out int ch) ? ch : 0;
+
+                switch (choice)
+                {
+                    case 1:
+                    case 2:
+                    case 3:
+                        AddObject(appliances, choice);
+                        break;
+                    case 4:
+                        PrintAppliances(appliances);
+                        break;
+                    case 5:
+                        Console.WriteLine("Завершение программы.");
+                        break;
+                    default:
+                        Console.WriteLine("Неверный выбор. Попробуйте снова.");
+                        break;
+                }
+            }
+        }
+    }
+}
